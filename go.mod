@@ -3,7 +3,7 @@ module go.unistack.org/micro-register-mdns/v3
 go 1.27
 
 require (
-	github.com/miekg/dns v1.1.73
+	github.com/miekg/dns v1.1.74
 	go.unistack.org/micro/v3 v3.11.51
 	golang.org/x/net v0.63.0
 )
