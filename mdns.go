@@ -87,8 +87,8 @@ func encode(txt *mdnsTxt) ([]string, error) {
 	w := zlib.NewWriter(&buf)
 	defer func() {
 		if closeErr := w.Close(); closeErr != nil {
-			if logger.V(logger.ErrorLevel) {
-				logger.Errorf(context.TODO(), "[mdns] registry close encoding writer err: %v", closeErr)
+			if logger.DefaultLogger.V(logger.ErrorLevel) {
+				logger.DefaultLogger.Error(context.TODO(), "[mdns] registry close encoding writer err: %v", closeErr)
 			}
 		}
 	}()
@@ -263,8 +263,8 @@ func registerService(service *register.Service, entries []*mdnsEntry, options re
 		}
 		port, _ := strconv.Atoi(pt)
 
-		if logger.V(logger.DebugLevel) {
-			logger.Debugf(context.TODO(), "[mdns] registry create new service with ip: %s for: %s", net.ParseIP(host).String(), host)
+		if logger.DefaultLogger.V(logger.DebugLevel) {
+			logger.DefaultLogger.Debug(context.TODO(), "[mdns] registry create new service with ip: %s for: %s", net.ParseIP(host).String(), host)
 		}
 		// we got here, new node
 		s, err := util.NewMDNSService(
@@ -493,8 +493,8 @@ func (m *mdnsRegister) LookupService(ctx context.Context, service string, opts .
 				} else if len(e.AddrV6) > 0 {
 					addr = "[" + e.AddrV6.String() + "]"
 				} else {
-					if logger.V(logger.InfoLevel) {
-						logger.Infof(context.TODO(), "[mdns]: invalid endpoint received: %v", e)
+					if logger.DefaultLogger.V(logger.InfoLevel) {
+						logger.DefaultLogger.Info(context.TODO(), "[mdns]: invalid endpoint received: %v", e)
 					}
 					continue
 				}

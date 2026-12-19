@@ -132,7 +132,7 @@ func Listen(entries chan<- *ServiceEntry, exit chan struct{}) error {
 						m := dnsmessage.NewBuilder()
 						m.SetQuestion(e.Name, dns.TypePTR)
 						if err := client.sendQuery(m); err != nil {
-							logger.Errorf("[ERR] mdns: Failed to query instance %s: %v", e.Name, err)
+							logger.DefaultLogger.Errorf("[ERR] mdns: Failed to query instance %s: %v", e.Name, err)
 						}
 				*/
 			}
@@ -172,7 +172,7 @@ func newClient() (*client, error) {
 	uconn4, err4 := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
 	uconn6, err6 := net.ListenUDP("udp6", &net.UDPAddr{IP: net.IPv6zero, Port: 0})
 	if err4 != nil && err6 != nil {
-		logger.Errorf(context.TODO(), "[ERR] mdns: Failed to bind to udp port: %v %v", err4, err6)
+		logger.DefaultLogger.Error(context.TODO(), fmt.Sprintf("[ERR] mdns: Failed to bind to udp port: %v %v", err4, err6))
 	}
 
 	if uconn4 == nil && uconn6 == nil {
@@ -190,7 +190,7 @@ func newClient() (*client, error) {
 	mconn4, err4 := net.ListenUDP("udp4", mdnsWildcardAddrIPv4)
 	mconn6, err6 := net.ListenUDP("udp6", mdnsWildcardAddrIPv6)
 	if err4 != nil && err6 != nil {
-		logger.Errorf(context.TODO(), "[ERR] mdns: Failed to bind to udp port: %v %v", err4, err6)
+		logger.DefaultLogger.Error(context.TODO(), fmt.Sprintf("[ERR] mdns: Failed to bind to udp port: %v %v", err4, err6))
 	}
 
 	if mconn4 == nil && mconn6 == nil {
@@ -374,7 +374,7 @@ func (c *client) query(ctx context.Context, params *QueryParam) error {
 				//			m.RecursionDesired = false
 				var buf []byte
 				if err := c.sendQuery(buf); err != nil {
-					logger.Errorf(context.TODO(), "[ERR] mdns: Failed to query instance %s: %v", inp.Name, err)
+					logger.DefaultLogger.Error(context.TODO(), "[ERR] mdns: Failed to query instance %s: %v", inp.Name, err)
 				}
 			}
 		case <-ctx.Done():
@@ -413,8 +413,8 @@ func (c *client) recv(l *net.UDPConn, msgCh chan []byte) {
 			c.closeLock.Unlock()
 			n, err := l.Read(buf)
 			if err != nil {
-				if logger.V(logger.DebugLevel) {
-					logger.Debug(context.TODO(), err)
+				if logger.DefaultLogger.V(logger.TraceLevel) {
+					logger.DefaultLogger.Error(context.TODO(), fmt.Sprintf("[ERR] mdns: read error: %v", err))
 				}
 				continue
 			}
